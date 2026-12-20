@@ -333,7 +333,7 @@ class _InkingiReportScreenState extends State<InkingiReportScreen> {
             inkingiCategories.length,
             (i) => DropdownMenuItem(
               value: i,
-              child: Text('${inkingiCategories[i].icon}${rn ? inkingiCategories[i].labelRn : inkingiCategories[i].labelFr}'),
+              child: Text('${inkingiCategories[i].icon} ${rn ? inkingiCategories[i].labelRn : inkingiCategories[i].labelFr}'),
             ),
           ),
           onChanged: (v) {
@@ -437,12 +437,12 @@ class InkingiCampaignsScreen extends StatelessWidget {
               children: [
                 Text(rn ? c.titleRn : c.titleFr, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15.5)),
                 const SizedBox(height: 4),
-                Text('📍 ${c.location} ·${c.date}', style: const TextStyle(fontSize: 12.5, color: Colors.black54)),
+                Text('📍 ${c.location} · ${c.date}', style: const TextStyle(fontSize: 12.5, color: Colors.black54)),
                 Text(c.organizer, style: const TextStyle(fontSize: 12, color: Colors.black45)),
                 const SizedBox(height: 10),
                 Row(
                   children: [
-                    Text('${c.volunteers}${rn ? 'abitavye' : 'volontaires'}', style: const TextStyle(fontWeight: FontWeight.w600)),
+                    Text('${c.volunteers} ${rn ? 'abitavye' : 'volontaires'}', style: const TextStyle(fontWeight: FontWeight.w600)),
                     const Spacer(),
                     ElevatedButton(
                       style: ElevatedButton.styleFrom(
@@ -484,4 +484,82 @@ class InkingiAcademyScreen extends StatelessWidget {
             title: Text(rn ? l.titleRn : l.titleFr, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
             children: [
               Padding(
-                padding: const EdgeInsets.fromLTRB(16, 0
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 14),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: pts
+                      .map((p) => Padding(
+                            padding: const EdgeInsets.only(top: 6),
+                            child: Text('• $p', style: const TextStyle(fontSize: 13.5, height: 1.35)),
+                          ))
+                      .toList(),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+class InkingiImpactScreen extends StatelessWidget {
+  final bool isKirundi;
+  final List<InkingiCampaign> campaigns;
+  final List<InkingiReport> reports;
+
+  const InkingiImpactScreen({
+    super.key,
+    required this.isKirundi,
+    required this.campaigns,
+    required this.reports,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final rn = isKirundi;
+    final joinedCount = campaigns.where((c) => c.joined).length;
+
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        Card(
+          color: const Color(0xFFE8F5E9),
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(rn ? 'IBIHARURO VYANJE (DEMO)' : 'MON IMPACT (DÉMO)', style: const TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF1B5E20))),
+                const SizedBox(height: 6),
+                Text('${reports.length} ${rn ? 'raporo zabitswe' : 'signalement(s) enregistré(s)'}'),
+                Text('$joinedCount ${rn ? 'ibikorwa witavye' : 'campagne(s) rejointe(s)'}'),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 12),
+        if (reports.isEmpty)
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Text(
+                rn ? 'Nta raporo irabikwa.' : 'Aucun signalement enregistré pour le moment.',
+                style: const TextStyle(color: Colors.black54),
+              ),
+            ),
+          )
+        else
+          ...reports.map((r) => Card(
+                margin: const EdgeInsets.only(bottom: 8),
+                child: ListTile(
+                  leading: const Icon(Icons.report_problem, color: Color(0xFF1B5E20)),
+                  title: Text(r.category, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14)),
+                  subtitle: Text('📍 ${r.location}\n${r.description}'),
+                  isThreeLine: true,
+                ),
+              )),
+      ],
+    );
+  }
+}
